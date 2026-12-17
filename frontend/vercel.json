@@ -2,11 +2,11 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://campuspulse-api-pw9h.onrender.com/api/:path*"
+      "destination": "https://YOUR-HF-SPACE.hf.space/api/:path*"
     },
     {
       "source": "/health",
-      "destination": "https://campuspulse-api-pw9h.onrender.com/health"
+      "destination": "https://YOUR-HF-SPACE.hf.space/health"
     },
     {
       "source": "/(.*)",
