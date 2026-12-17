@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://YOUR-RENDER-APP.onrender.com/api/:path*"
+    },
+    {
+      "source": "/health",
+      "destination": "https://YOUR-RENDER-APP.onrender.com/health"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

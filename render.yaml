@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: campuspulse-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt && python scripts/download_models.py
+    startCommand: cd backend && alembic upgrade head && python ../scripts/bootstrap_admin.py && uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.5
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: face-biometrics
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: lax
+      - key: ALLOWED_ORIGINS
+        value: https://YOUR-VERCEL-APP.vercel.app
+      - key: COLLEGE_NAME
+        value: JAIN University
+      - key: DEFAULT_CAMPUS_NAME
+        value: JAIN University Head Office, Banashankari
+      - key: DEFAULT_CAMPUS_LATITUDE
+        value: "12.925002"
+      - key: DEFAULT_CAMPUS_LONGITUDE
+        value: "77.570149"
+      - key: DEFAULT_CAMPUS_RADIUS_METERS
+        value: "150"
+      - key: DEFAULT_MAX_GPS_ACCURACY_METERS
+        value: "100"
+      - key: DEFAULT_TIMEZONE
+        value: Asia/Kolkata
+      - key: ADMIN_BOOTSTRAP_EMAIL
+        value: admin@college.edu
+      - key: ADMIN_BOOTSTRAP_PASSWORD
+        sync: false
