@@ -43,5 +43,12 @@ docker compose exec backend python /app/../scripts/bootstrap_admin.py
    - Deploy via **New + → Blueprint** and provide `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `ADMIN_BOOTSTRAP_PASSWORD`.
    - Render builds the ONNX facial models via `scripts/download_models.py`, applies Alembic migrations, runs `scripts/bootstrap_admin.py`, and serves FastAPI.
 3. **Vercel (`frontend/vercel.json`)**
-   - Replace `https://YOUR-RENDER-APP.onrender.com` in `frontend/vercel.json` with your Render service URL, push to GitHub, and deploy the `frontend/` directory on Vercel.
-   - Update `ALLOWED_ORIGINS` on Render to your final `https://<app>.vercel.app` URL.
+   - Replace `https://YOUR-RENDER-APP.onrender.com` in `frontend/vercel.json` with your backend service URL (`.onrender.com` or `.hf.space`), push to GitHub, and deploy the `frontend/` directory on Vercel.
+   - Update `ALLOWED_ORIGINS` on the backend host to your final `https://<app>.vercel.app` URL.
+
+## 5. Hugging Face Spaces (16 GB Free CPU for `w600k_r50.onnx`)
+
+1. Create a **Public** Docker Space (`CPU Basic`, 16 GB RAM, Free) on Hugging Face.
+2. Add Space **Secrets** (`DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET_KEY`, `ADMIN_BOOTSTRAP_PASSWORD`) and **Variables** (`ENVIRONMENT=production`, `COOKIE_SECURE=true`, `COOKIE_SAMESITE=lax`, `ALLOWED_ORIGINS=https://campuspulse-biometric-attendance.vercel.app`, `FACE_ARCFACE_MODEL=w600k_r50.onnx`).
+3. Push `main` to the Space remote (`git push hf main`); the root `Dockerfile` downloads `w600k_r50.onnx`, applies Alembic migrations, runs `scripts/bootstrap_admin.py`, and serves FastAPI on port `7860`.
+4. Point `frontend/vercel.json` at `https://<hf-user>-<space-name>.hf.space` and push to GitHub for Vercel to redeploy.

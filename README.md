@@ -1,3 +1,12 @@
+---
+title: CampusPulse Biometric Attendance
+emoji: 🎓
+colorFrom: indigo
+colorTo: slate
+sdk: docker
+app_port: 7860
+---
+
 # CampusPulse — College Biometric Attendance Management System
 
 A full-stack, production-oriented **College Biometric Attendance Management System** enabling students to authenticate using **Server-Side Facial Feature Biometrics (YuNet + 2d106det + ArcFace w600k_r50)** and mark attendance verified by **GPS Campus Geofencing**, backed by **PostgreSQL**, **FastAPI**, and a responsive **React + TypeScript PWA & Admin Dashboard**.

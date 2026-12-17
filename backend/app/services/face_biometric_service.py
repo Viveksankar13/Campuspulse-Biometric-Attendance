@@ -40,7 +40,7 @@ ARCFACE_DST_PTS = np.array(
     dtype=np.float32,
 )
 
-MODEL_VERSION = "yunet-2023mar+2d106det+arcface-w600k-mbf"
+MODEL_VERSION = "yunet-2023mar+2d106det+arcface-w600k-r50"
 
 
 @dataclass
@@ -84,11 +84,10 @@ class _FaceEngine:
             models_dir = Path(settings.FACE_MODELS_DIR)
             yunet = models_dir / "face_detection_yunet_2023mar.onnx"
             preferred_arcface = models_dir / settings.FACE_ARCFACE_MODEL
-            arcface = (
-                preferred_arcface
-                if preferred_arcface.exists()
-                else models_dir / "w600k_r50.onnx"
+            fallback_arcface = models_dir / (
+                "w600k_mbf.onnx" if settings.FACE_ARCFACE_MODEL == "w600k_r50.onnx" else "w600k_r50.onnx"
             )
+            arcface = preferred_arcface if preferred_arcface.exists() else fallback_arcface
             landmark = models_dir / "2d106det.onnx"
 
             missing = [str(p) for p in (yunet, arcface, landmark) if not p.exists()]

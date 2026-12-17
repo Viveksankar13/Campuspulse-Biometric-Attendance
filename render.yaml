@@ -17,6 +17,8 @@ services:
         sync: false
       - key: SUPABASE_STORAGE_BUCKET
         value: face-biometrics
+      - key: FACE_ARCFACE_MODEL
+        value: w600k_mbf.onnx
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: JWT_ALGORITHM
