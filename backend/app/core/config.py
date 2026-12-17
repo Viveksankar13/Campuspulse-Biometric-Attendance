@@ -38,6 +38,7 @@ class Settings(BaseSettings):
 
     FACE_STORAGE_DIR: str = str(ROOT_DIR / "backend" / "storage" / "biometrics")
     FACE_MODELS_DIR: str = str(ROOT_DIR / "backend" / "app" / "assets" / "models")
+    FACE_ARCFACE_MODEL: str = "w600k_mbf.onnx"
     FACE_MATCH_THRESHOLD: float = 0.42
     FACE_MAX_UPLOAD_BYTES: int = 8 * 1024 * 1024
 

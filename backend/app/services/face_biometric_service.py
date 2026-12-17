@@ -40,7 +40,7 @@ ARCFACE_DST_PTS = np.array(
     dtype=np.float32,
 )
 
-MODEL_VERSION = "yunet-2023mar+2d106det+arcface-w600k-r50"
+MODEL_VERSION = "yunet-2023mar+2d106det+arcface-w600k-mbf"
 
 
 @dataclass
@@ -83,7 +83,12 @@ class _FaceEngine:
                 return
             models_dir = Path(settings.FACE_MODELS_DIR)
             yunet = models_dir / "face_detection_yunet_2023mar.onnx"
-            arcface = models_dir / "w600k_r50.onnx"
+            preferred_arcface = models_dir / settings.FACE_ARCFACE_MODEL
+            arcface = (
+                preferred_arcface
+                if preferred_arcface.exists()
+                else models_dir / "w600k_r50.onnx"
+            )
             landmark = models_dir / "2d106det.onnx"
 
             missing = [str(p) for p in (yunet, arcface, landmark) if not p.exists()]
@@ -95,8 +100,11 @@ class _FaceEngine:
                 )
 
             opts = ort.SessionOptions()
-            opts.inter_op_num_threads = 2
-            opts.intra_op_num_threads = 4
+            opts.inter_op_num_threads = 1
+            opts.intra_op_num_threads = 2
+            opts.enable_cpu_mem_arena = False
+            opts.enable_mem_pattern = False
+            opts.enable_mem_reuse = True
 
             self._yunet_path = str(yunet)
             self._arcface_sess = ort.InferenceSession(
@@ -212,6 +220,8 @@ def _load_upright_bgr(image_bytes: bytes) -> np.ndarray:
     try:
         with Image.open(io.BytesIO(image_bytes)) as img:
             img = ImageOps.exif_transpose(img).convert("RGB")
+            if max(img.size) > 960:
+                img.thumbnail((960, 960), Image.Resampling.LANCZOS)
             rgb = np.array(img, dtype=np.uint8)
     except Exception as exc:
         raise AppError(
@@ -220,13 +230,7 @@ def _load_upright_bgr(image_bytes: bytes) -> np.ndarray:
             message="Unable to decode uploaded image. Please use JPEG, PNG, or WebP.",
         ) from exc
 
-    bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
-    h, w = bgr.shape[:2]
-    max_dim = max(h, w)
-    if max_dim > 1280:
-        scale = 1280.0 / max_dim
-        bgr = cv2.resize(bgr, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
-    return bgr
+    return cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
 
 
 def _enhance_luminance_for_detection(bgr: np.ndarray) -> np.ndarray:

@@ -24,8 +24,13 @@ const FACE_ERROR_LABELS: Record<string, string> = {
 }
 
 export function getFaceScanErrorLabel(err: unknown): string {
-  if (err instanceof ApiError && err.code && FACE_ERROR_LABELS[err.code]) {
-    return FACE_ERROR_LABELS[err.code]
+  if (err instanceof ApiError) {
+    if (err.code && FACE_ERROR_LABELS[err.code]) {
+      return FACE_ERROR_LABELS[err.code]
+    }
+    if (err.status >= 500) {
+      return 'Server is restarting or temporarily busy — please retry in a few seconds'
+    }
   }
   return 'Face not recognised or biometric check failed'
 }

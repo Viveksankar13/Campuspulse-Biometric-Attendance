@@ -14,7 +14,7 @@ YUNET_URL = (
     "https://github.com/opencv/opencv_zoo/raw/main/models/"
     "face_detection_yunet/face_detection_yunet_2023mar.onnx"
 )
-BUFFALO_L_URL = "https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_l.zip"
+BUFFALO_S_URL = "https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_s.zip"
 
 
 def main() -> None:
@@ -25,14 +25,14 @@ def main() -> None:
         print("Downloading face_detection_yunet_2023mar.onnx...")
         urllib.request.urlretrieve(YUNET_URL, yunet_path)
 
-    arcface_path = MODELS_DIR / "w600k_r50.onnx"
+    arcface_path = MODELS_DIR / "w600k_mbf.onnx"
     landmark_path = MODELS_DIR / "2d106det.onnx"
     if not arcface_path.exists() or not landmark_path.exists():
-        zip_path = MODELS_DIR / "buffalo_l.zip"
-        print("Downloading InsightFace buffalo_l archive...")
-        urllib.request.urlretrieve(BUFFALO_L_URL, zip_path)
+        zip_path = MODELS_DIR / "buffalo_s.zip"
+        print("Downloading InsightFace buffalo_s archive...")
+        urllib.request.urlretrieve(BUFFALO_S_URL, zip_path)
         with zipfile.ZipFile(zip_path, "r") as zf:
-            for member in ("w600k_r50.onnx", "2d106det.onnx"):
+            for member in ("w600k_mbf.onnx", "2d106det.onnx"):
                 target = MODELS_DIR / member
                 if not target.exists():
                     zf.extract(member, MODELS_DIR)
